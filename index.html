@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Interactive Practice — Exponents & Scientific Notation</title>
+  <style>
+    :root{
+      --bg:#0f172a; /* slate-900 */
+      --panel:#111827ee; /* gray-900 */
+      --muted:#94a3b8; /* slate-400 */
+      --accent:#22c55e; /* green-500 */
+      --accent-2:#06b6d4; /* cyan-500 */
+      --danger:#ef4444; /* red-500 */
+      --card:#0b1222; /* dark */
+      --yellow:#eab308;
+    }
+    html,body{height:100%}
+    body{margin:0;background:radial-gradient(1200px 600px at 10% -10%,#1f2937 0%,#0b1222 40%,#050816 100%);color:#e5e7eb;font:16px/1.6 system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji"}
+    .wrap{max-width:1100px;margin:0 auto;padding:24px}
+    h1{font-size:clamp(24px,3vw,36px);margin:8px 0 4px}
+    h2{font-size:clamp(18px,2.2vw,26px);margin:20px 0 10px}
+    p.lead{color:var(--muted);margin:0 0 14px}
+    .grid{display:grid;gap:16px}
+    @media (min-width:960px){.grid{grid-template-columns:1.2fr 1fr}}
+
+    .card{background:linear-gradient(180deg,rgba(255,255,255,0.04),rgba(255,255,255,0.02));border:1px solid #1f2937;border-radius:16px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,0.25)}
+    .toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+    .btn{appearance:none;border:1px solid #1f2937;background:#0b1222;color:#e5e7eb;border-radius:12px;padding:10px 14px;cursor:pointer;font-weight:600;transition:.2s transform, .2s box-shadow}
+    .btn:hover{transform:translateY(-1px)}
+    .btn.primary{background:linear-gradient(135deg,#0ea5e9,#22c55e);border:none}
+    .btn.warn{background:linear-gradient(135deg,#ef4444,#f59e0b);border:none}
+    .pill{display:inline-flex;gap:8px;align-items:center;background:#0b1222;border:1px solid #1f2937;border-radius:999px;padding:6px 10px;color:#cbd5e1}
+
+    .score{font-variant-numeric:tabular-nums;font-weight:700}
+    .good{color:var(--accent)}
+    .bad{color:var(--danger)}
+    .ok{color:var(--accent-2)}
+    .hint{color:#94a3b8;font-size:14px}
+
+    .q{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    .expr{font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; background:#0a0f1c;border:1px solid #1f2937;padding:8px 10px;border-radius:8px}
+
+    .choices{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+    .choice{border:1px dashed #334155;padding:8px 10px;border-radius:10px;cursor:pointer}
+    .choice:hover{background:#0a1220}
+
+    .answer-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+    input[type="text"]{background:#0a0f1c;border:1px solid #1f2937;color:#e5e7eb;border-radius:10px;padding:8px 10px;min-width:120px}
+
+    .drag-area{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+    .bucket{min-height:120px;border:2px dashed #334155;border-radius:12px;padding:10px}
+    .bucket h4{margin:0 0 8px;color:#cbd5e1}
+    .chip{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:#0b1222;border:1px solid #1f2937;margin:6px 6px 0 0;cursor:grab}
+    .chip:active{cursor:grabbing}
+
+    .toast{position:fixed;inset:auto auto 20px 20px;background:#0b1222;border:1px solid #273449;color:#cbd5e1;padding:10px 14px;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.3);opacity:0;transform:translateY(10px);transition:.25s}
+    .toast.show{opacity:1;transform:none}
+
+    details{background:#0a0f1c;border:1px solid #1f2937;border-radius:12px;padding:10px}
+    summary{cursor:pointer}
+    kbd{background:#0b1222;border:1px solid #1f2937;border-bottom-color:#0e1729;padding:2px 6px;border-radius:6px}
+
+    .badge{display:inline-block;background:#0b1222;border:1px solid #1f2937;border-radius:999px;padding:4px 10px;color:#cbd5e1;font-size:12px}
+    .meter{height:10px;background:#0b1222;border:1px solid #1f2937;border-radius:999px;overflow:hidden}
+    .meter > i{display:block;height:100%;background:linear-gradient(90deg,#22c55e,#0ea5e9)}
+
+    /* Fractions */
+    .frac{display:inline-flex;flex-direction:column;align-items:center;line-height:1;vertical-align:middle}
+    .frac .num{display:block;padding:0 .15em}
+    .frac .den{display:block;border-top:1px solid #334155;margin-top:.15em;padding:.15em .15em 0}
+    sup{font-size:.8em}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Exponents & Scientific Notation — Interactive Practice</h1>
+      <p class="lead">Same skills as last time, but gamified: MCQ, input tasks, drag & drop, and a 60‑second sprint. Instant feedback.</p>
+      <div class="toolbar">
+        <button class="btn primary" id="btnNew">🔄 Generate new set</button>
+        <button class="btn" id="btnReset">♻️ Reset</button>
+        <span class="pill">Score: <span class="score" id="score">0</span></span>
+        <span class="pill">Streak: <span class="score" id="streak">0</span></span>
+        <span class="pill">Level: <span class="score" id="level">1</span></span>
+      </div>
+    </header>
+
+    <section class="grid" style="margin-top:16px">
+      <div class="card">
+        <h2>1) Quick quiz (tap the answer)</h2>
+        <p class="hint">Ten short items: product/quotient of powers, power of a power, and scientific notation.</p>
+        <div id="mcq"></div>
+      </div>
+
+      <div class="card">
+        <h2>2) Type the answer</h2>
+        <p class="hint">Use <code>a^k b^m</code> or scientific <code>c×10^n</code>. Final answers simplified, positive exponents when possible.</p>
+        <div id="inputTasks"></div>
+      </div>
+
+      <div class="card" style="grid-column:1/-1">
+        <h2>3) Drag examples to the rule</h2>
+        <p class="hint">Drag the chips (expressions) into the matching bucket.</p>
+        <div class="drag-area" id="dragArea">
+          <div class="bucket" data-tag="mul">
+            <h4>Product rule: <span class="badge">a<sup>m</sup>·a<sup>n</sup> = a<sup>m+n</sup></span></h4>
+            <div class="bucket-body"></div>
+          </div>
+          <div class="bucket" data-tag="div">
+            <h4>Quotient rule: <span class="badge">a<sup>m</sup>/a<sup>n</sup> = a<sup>m−n</sup></span></h4>
+            <div class="bucket-body"></div>
+          </div>
+          <div class="bucket" data-tag="pow">
+            <h4>Power of a power: <span class="badge">(a<sup>m</sup>)<sup>n</sup> = a<sup>mn</sup></span></h4>
+            <div class="bucket-body"></div>
+          </div>
+          <div class="bucket" data-tag="sci">
+            <h4>Scientific notation</h4>
+            <div class="bucket-body"></div>
+          </div>
+        </div>
+        <div style="margin-top:10px" class="toolbar">
+          <button class="btn" id="checkDrag">Check</button>
+          <span id="dragMsg" class="hint"></span>
+        </div>
+      </div>
+
+      <div class="card" style="grid-column:1/-1">
+        <h2>4) 60‑second sprint ⏱️</h2>
+        <p class="hint">Score as much as you can. +2 for correct, −1 for a miss. Every 3 in a row bumps a 1.1× streak bonus.</p>
+        <div class="q">
+          <span id="sprintExpr" class="expr"></span>
+          <input id="sprintInp" type="text" placeholder="your answer" autocomplete="off" />
+          <button class="btn ok" id="sprintStart">▶ Start</button>
+          <span class="pill">⏳ <span id="timer">60</span> s</span>
+          <div class="meter" style="flex:1;max-width:240px"><i id="timeBar" style="width:100%"></i></div>
+        </div>
+        <details style="margin-top:10px"><summary>Answer formats</summary>
+          <ul>
+            <li><b>Powers:</b> <code>x^3 y^2</code>, <code>m^0 = 1</code>.</li>
+            <li><b>Scientific:</b> <code>3.2×10^5</code> or <code>3.2*10^5</code>.</li>
+            <li><b>Fractions render pretty</b> (numerator over denominator), but you can still type using "/".</li>
+          </ul>
+        </details>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+  // === Helpers: formatting & checking ===
+  const rnd = (a,b)=> Math.floor(Math.random()*(b-a+1))+a;
+  const pick = arr => arr[rnd(0,arr.length-1)];
+  const simplifyMono = (base, exp) => `${base}^${exp}`;
+  const mulRule = (b,m,n)=> simplifyMono(b, m+n);
+  const divRule = (b,m,n)=> simplifyMono(b, m-n);
+  const powRule = (b,m,n)=> simplifyMono(b, m*n);
+
+  // Convert caret powers & scientific to HTML with superscripts; render a/b as a stacked fraction
+  function htmlExpr(raw){
+    // scientific 10^n -> 10<sup>n</sup>
+    function supify(s){
+      // variables or 10^n
+      s = s.replace(/([a-zA-Z])\^(−?-?\d+)/g,(m,v,e)=> `${v}<sup>${e.replace('−','-')}</sup>`);
+      s = s.replace(/10\^(−?-?\d+)/g,(m,e)=> `10<sup>${e.replace('−','-')}</sup>`);
+      return s;
+    }
+    // If contains top-level division ' / ', show as pretty fraction
+    if(raw.includes(' / ')){
+      const [numRaw, denRaw] = raw.split(' / ');
+      return `<span class="frac"><span class="num">${supify(numRaw)}</span><span class="den">${supify(denRaw)}</span></span>`;
+    }
+    return supify(raw);
+  }
+
+  // normalize answers like "x^2 y^3" spacing, order by var name
+  function normPower(s){
+    s = s.replace(/\s+/g,' ').trim();
+    s = s.replace(/[•·xX]/g,'*');
+    s = s.replace(/\*+/g,'*');
+    s = s.replace(/\*/g,' ');
+    s = s.replace(/\^\+?/g,'^');
+    // combine like terms, keep order a..z
+    const parts = s.split(/\s+/).filter(Boolean);
+    const map = new Map();
+    for(const p of parts){
+      const m = p.match(/^([a-zA-Z])(?:\^(−?-?\d+(?:\/\d+)?))?$/);
+      if(m){
+        const v = m[1];
+        let e = m[2]? m[2].replace('−','-') : '1';
+        map.set(v, (map.get(v)||0) + parseFloat(e));
+      } else if(/^(\d+(?:\.\d+)?)\*?10\^(−?-?\d+)$/.test(p)){
+        return s; // scientific token, leave as-is
+      } else if(/^[01]$/.test(p)){
+        return p;
+      } else {
+        return s; // unknown, keep raw
+      }
+    }
+    const out=[...map.entries()].sort((a,b)=>a[0].localeCompare(b[0]))
+      .map(([v,e])=> `${v}^${Number.isInteger(e)? e: e}`);
+    return out.join(' ');
+  }
+
+  function eqAns(a,b){
+    a = a.replace(/\s+/g,' ').trim().replace(/\*/g,'×');
+    b = b.replace(/\s+/g,' ').trim().replace(/\*/g,'×');
+    return a.toLowerCase() === b.toLowerCase();
+  }
+
+  function toast(msg, cls=''){
+    const t=document.getElementById('toast');
+    t.innerHTML=msg; t.className='toast show';
+    if(cls) t.classList.add(cls);
+    setTimeout(()=> t.classList.remove('show'), 1400);
+  }
+
+  // === Generators ===
+  const bases = 'abcdefghijklmnopqrstuvwxyz'.split('');
+
+  function genMul(){
+    const b = pick(bases);
+    const m = rnd(1,9), n = rnd(1,9);
+    return { tag:'mul', expr:`${b}^${m} · ${b}^${n}`, ans: simplifyMono(b,m+n) };
+  }
+  function genDiv(){
+    const b = pick(bases);
+    const m = rnd(3,12), n = rnd(1,8);
+    return { tag:'div', expr:`${b}^${m} / ${b}^${n}`, ans: simplifyMono(b,m-n) };
+  }
+  function genPow(){
+    const b = pick(bases);
+    const m = rnd(2,5), n = rnd(2,4);
+    return { tag:'pow', expr:`(${b}^${m})^${n}`, ans: simplifyMono(b,m*n) };
+  }
+  function genMix(){
+    const b1=pick(bases), b2=pick(bases.filter(x=>x!==b1));
+    const m=rnd(1,6), n=rnd(1,6), p=rnd(1,4);
+    return { tag:'div', expr:`(${b1}^${m} ${b2}^${n}) / ${b1}^${p}`, ans:`${b1}^${m-p} ${b2}^${n}` };
+  }
+  function genSciAdd(){
+    const a=rnd(2,9)/10, A=rnd(2,9);
+    const b=rnd(2,9)/10;
+    const sameExp = Math.random()<0.7;
+    const e = rnd(2,7);
+    const e2 = sameExp? e : (Math.random()<0.5? e+1: e-1);
+    const s1 = `${(a+1).toFixed(1)}×10^${e}`;
+    const s2 = `${(b+1).toFixed(1)}×10^${e2}`;
+    let ansC, ansE;
+    if(sameExp){ ansC = (a+1 + b+1); ansE = e; }
+    else {
+      if(e2>e){ ansC = (b+1) + (a+1)/10; ansE = e2; }
+      else { ansC = (a+1) + (b+1)/10; ansE = e; }
+    }
+    if(ansC>=10){ ansC/=10; ansE+=1; }
+    return { tag:'sci', expr:`${s1} + ${s2}`, ans: `${ansC.toFixed(1)}×10^${ansE}` };
+  }
+  function genSciMul(){
+    const c1=(rnd(12,95)/10), c2=(rnd(12,95)/10);
+    const e1=rnd(-3,6), e2=rnd(-3,6);
+    let c=c1*c2, e=e1+e2;
+    while(Math.abs(c)>=10){ c/=10; e+=1; }
+    while(Math.abs(c)<1){ c*=10; e-=1; }
+    return { tag:'sci', expr:`${c1.toFixed(1)}×10^${e1} · ${c2.toFixed(1)}×10^${e2}`, ans:`${c.toFixed(1)}×10^${e}` };
+  }
+
+  // === Render: 1) MCQ ===
+  function renderMCQ(){
+    const root = document.getElementById('mcq');
+    root.innerHTML='';
+    const gens = [genMul, genDiv, genPow, genMix, genSciAdd, genSciMul];
+    for(let i=0;i<10;i++){
+      const g = pick(gens); const item = g();
+      const correct = item.ans;
+      // options
+      const distract = new Set([correct]);
+      const baseMatch = correct.match(/^([a-zA-Z])\^/);
+      const base = baseMatch? baseMatch[1]: 'x';
+      while(distract.size<4){
+        let fake;
+        if(item.tag==='mul' || item.tag==='div' || item.tag==='pow'){
+          fake = simplifyMono(base, rnd(-6,18));
+        } else if(item.tag==='sci'){
+          const c = (rnd(10,99)/10).toFixed(1);
+          const e = rnd(-3,8);
+          fake = `${c}×10^${e}`;
+        } else fake = simplifyMono('x', rnd(0,15));
+        distract.add(fake);
+      }
+      const options=[...distract].sort(()=>Math.random()-0.5);
+      const card = document.createElement('div');
+      card.className='q';
+      const exprSpan = document.createElement('span');
+      exprSpan.className='expr'; exprSpan.innerHTML = htmlExpr(item.expr);
+      card.appendChild(exprSpan);
+      const row=document.createElement('div'); row.className='choices';
+      options.forEach(opt=>{
+        const b=document.createElement('button'); b.className='choice';
+        b.innerHTML = htmlExpr(opt); b.dataset.raw = opt;
+        b.addEventListener('click',()=>{
+          const chosen = b.dataset.raw;
+          if(eqAns(chosen,correct)){
+            b.style.borderColor = '#14532d'; b.style.background='rgba(34,197,94,.15)';
+            incScore(+2);
+            toast('✅ Correct! +2', 'good');
+          } else {
+            b.style.borderColor = '#7f1d1d'; b.style.background='rgba(239,68,68,.12)';
+            incScore(-1,true);
+            toast(`✖ Nope. Answer: <b>${htmlExpr(correct)}</b>`, 'bad');
+          }
+          [...row.children].forEach(x=>x.disabled=true);
+        });
+        row.appendChild(b);
+      });
+      card.appendChild(row);
+      root.appendChild(card);
+    }
+  }
+
+  // === Render: 2) Input tasks ===
+  function renderInput(){
+    const root = document.getElementById('inputTasks');
+    root.innerHTML='';
+    const items=[genMul(), genDiv(), genPow(), genMix(), genSciAdd(), genSciMul()];
+    items.forEach((item)=>{
+      const row=document.createElement('div'); row.className='q';
+      const expr=document.createElement('span'); expr.className='expr'; expr.innerHTML = htmlExpr(item.expr);
+      const inp=document.createElement('input'); inp.type='text'; inp.placeholder='your answer';
+      const btn=document.createElement('button'); btn.className='btn'; btn.textContent='Check';
+      const msg=document.createElement('span'); msg.className='hint';
+      btn.addEventListener('click',()=>{
+        let val=inp.value.trim();
+        val = val.replace(/\*/g,'×');
+        const ok = eqAns(normPower(val), normPower(item.ans)) || eqAns(val, item.ans);
+        if(ok){ msg.textContent='✅ Nice!'; msg.style.color='var(--accent)'; incScore(+3); toast('🔥 Clean! +3','good'); }
+        else { msg.innerHTML=`✖ Not quite. Answer: <b>${htmlExpr(item.ans)}</b>`; msg.style.color='var(--danger)'; incScore(-1,true); toast('Try again','bad'); }
+      });
+      row.append(expr, inp, btn, msg);
+      root.appendChild(row);
+    });
+  }
+
+  // === 3) Drag & Drop ===
+  let dragItems=[];
+  function renderDrag(){
+    const area=document.getElementById('dragArea');
+    area.querySelectorAll('.bucket .bucket-body').forEach(x=>x.innerHTML='');
+    dragItems = [genMul(),genMul(),genDiv(),genPow(),genMix(),genSciAdd(),genSciMul()]
+      .map((it,i)=> ({...it, id:'chip'+i}));
+    const pool=document.createElement('div'); pool.className='bucket-body';
+    dragItems.forEach(it=>{
+      const chip=document.createElement('div'); chip.className='chip'; chip.draggable=true; chip.id=it.id;
+      chip.innerHTML = htmlExpr(it.expr);
+      chip.dataset.tag = it.tag;
+      pool.appendChild(chip);
+    });
+    const sciBucket = area.querySelector('.bucket[data-tag="sci"] .bucket-body');
+    sciBucket.parentElement.before(pool);
+
+    area.querySelectorAll('.bucket').forEach(b=>{
+      b.addEventListener('dragover',e=>{e.preventDefault(); b.style.background='rgba(14,165,233,.06)';});
+      b.addEventListener('dragleave',()=>{b.style.background=''});
+      b.addEventListener('drop',e=>{e.preventDefault(); b.style.background='';
+        const id = e.dataTransfer.getData('text/plain');
+        const el=document.getElementById(id);
+        b.querySelector('.bucket-body').appendChild(el);
+      });
+    });
+
+    document.querySelectorAll('.chip').forEach(ch=>{
+      ch.addEventListener('dragstart',e=>{ e.dataTransfer.setData('text/plain', ch.id); });
+    });
+
+    document.getElementById('checkDrag').onclick=()=>{
+      let ok=0, total=0;
+      area.querySelectorAll('.bucket').forEach(b=>{
+        b.querySelectorAll('.chip').forEach(ch=>{ total++; if(ch.dataset.tag===b.dataset.tag) ok++; });
+      });
+      const msg=document.getElementById('dragMsg');
+      msg.textContent = `Result: ${ok}/${total}`;
+      msg.style.color = ok===total? 'var(--accent)':'var(--yellow)';
+      if(ok===total){ toast('✅ Perfect! +5'); incScore(+5); } else { toast('Close — adjust a few.'); }
+    };
+  }
+
+  // === 4) Sprint ===
+  let sprintTimer=null, timeLeft=60, streak=0, lvl=1;
+  function newSprintTask(){
+    const gens=[genMul,genDiv,genPow,genMix,genSciAdd,genSciMul];
+    return pick(gens)();
+  }
+  let currentSprint = newSprintTask();
+  function renderSprint(){
+    currentSprint = newSprintTask();
+    document.getElementById('sprintExpr').innerHTML = htmlExpr(currentSprint.expr);
+    document.getElementById('sprintInp').value='';
+    document.getElementById('sprintInp').focus();
+  }
+  function startSprint(){
+    if(sprintTimer) return;
+    timeLeft=60; updateTimeUI(); renderSprint();
+    sprintTimer = setInterval(()=>{
+      timeLeft--; updateTimeUI();
+      if(timeLeft<=0){ clearInterval(sprintTimer); sprintTimer=null; toast('⏹ Time!'); }
+    },1000);
+  }
+  function updateTimeUI(){
+    document.getElementById('timer').textContent=timeLeft;
+    document.getElementById('timeBar').style.width = (timeLeft/60*100)+'%';
+  }
+
+  document.getElementById('sprintStart').addEventListener('click', startSprint);
+  document.getElementById('sprintInp').addEventListener('keydown', e=>{
+    if(e.key==='Enter' && sprintTimer){
+      const val = e.target.value.trim().replace(/\*/g,'×');
+      const ok = eqAns(normPower(val), normPower(currentSprint.ans)) || eqAns(val, currentSprint.ans);
+      if(ok){
+        const bonus = 2 * (1 + Math.floor(streak/3)*0.1 + (lvl-1)*0.05);
+        incScore(+Math.round(bonus)); streak++; document.getElementById('streak').textContent = String(streak);
+        toast(`✅ +${Math.round(bonus)} (streak ${streak})`,'good');
+        if(streak%5===0){ lvl++; document.getElementById('level').textContent=lvl; toast('⬆ Level up','ok'); }
+      } else { incScore(-1,true); document.getElementById('streak').textContent='0'; streak=0; toast(`✖ ${htmlExpr(currentSprint.ans)}`,'bad'); }
+      renderSprint();
+    }
+  });
+
+  // === Score/streak ===
+  function incScore(delta, resetStreak=false){
+    const sEl=document.getElementById('score');
+    const stEl=document.getElementById('streak');
+    const cur = parseInt(sEl.textContent,10);
+    sEl.textContent = cur + delta;
+    if(resetStreak){ stEl.textContent = '0'; }
+  }
+
+  // === Top buttons ===
+  document.getElementById('btnNew').addEventListener('click',()=>{
+    renderMCQ(); renderInput(); renderDrag(); renderSprint(); toast('🔄 Fresh set');
+  });
+  document.getElementById('btnReset').addEventListener('click',()=>{
+    document.getElementById('score').textContent='0';
+    document.getElementById('streak').textContent='0';
+    document.getElementById('level').textContent='1';
+    renderMCQ(); renderInput(); renderDrag(); renderSprint();
+  });
+
+  // === Init ===
+  renderMCQ(); renderInput(); renderDrag(); renderSprint();
+  </script>
+</body>
+</html>
